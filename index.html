@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Anti-Slop Blog</title>
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#111;--muted:#5e625d;--line:#ddd;--accent:#276749;--soft:#f4f6f1;--panel:#eff8ff}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#111411;--ink:#e8eee8;--muted:#aab3aa;--line:#343b34;--accent:#9bd4a8;--soft:#1a211b;--panel:#1b2c38}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.65 Georgia,"Times New Roman",serif}
+.wrap{min-height:100vh;display:flex;flex-direction:column;max-width:none;margin:0;padding:0 0 22px 12px}.top{position:fixed;top:8px;right:12px;z-index:10;padding:0;margin:0}
+button{font:14px Arial,sans-serif;color:var(--ink);background:var(--soft);border:1px solid var(--line);padding:9px 13px;border-radius:4px;box-shadow:0 1px 5px rgba(0,0,0,.15);cursor:pointer}
+main{display:grid;grid-template-columns:minmax(0,2.15fr) minmax(190px,.55fr);gap:56px;align-items:start;flex:1}
+h2{font-size:18px;line-height:1.35;margin:0 0 12px}
+.kicker,.meta,.side-title,figcaption{font:13px/1.5 Arial,sans-serif;color:var(--muted)}.kicker{letter-spacing:.1em;text-transform:uppercase;color:var(--accent);font-weight:bold}.meta{margin-bottom:25px}
+strong{font-weight:700;color:var(--ink)}p{margin:0 0 18px}.article a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:3px}.people{display:block}.person{border-top:1px solid var(--line);padding-top:6px;margin-bottom:12px}.person ul{margin:0;padding-left:21px}.person li{padding:0 0 4px}.person li::marker{color:var(--accent)}
+aside{position:fixed;inset:0 0 0 auto;width:22vw;background:var(--panel);z-index:2;pointer-events:none}figure{position:fixed;top:50%;right:2vw;transform:translateY(-50%);width:18vw;max-width:280px;margin:0;z-index:3;display:flex;flex-direction:column;gap:12px}figure img{display:block;width:100%;border-radius:4px;aspect-ratio:4/5;object-fit:cover;background:var(--soft)}figure img:nth-child(2){object-fit:contain;background:var(--panel)}figcaption{margin-top:4px}
+.note{border-left:3px solid var(--accent);background:var(--soft);padding:14px 17px;margin:24px 0;font-size:16px}.side-title{font-weight:bold;letter-spacing:.08em;text-transform:uppercase;margin:22px 0 7px}.side-links{list-style:none;margin:0;padding:0}.side-links li{border-top:1px solid var(--line);padding:8px 0;font-size:15px}
+footer{width:calc(100% - 22vw - 56px);border-top:1px solid var(--line);margin-top:auto;padding-top:6px;color:var(--muted);font:13px Arial,sans-serif}
+@media(max-width:720px){.wrap{padding:0 0 18px 12px}footer{width:100%}main{grid-template-columns:1fr;gap:12px}aside{width:32vw}figure{position:fixed;top:50%;right:3vw;transform:translateY(-50%);width:26vw;max-width:180px;grid-row:auto}figure img{aspect-ratio:4/5;max-height:320px}.top{margin-bottom:6px}}
+</style>
+</head>
+<body><div class="wrap">
+<header class="top"><button id="theme" type="button" aria-label="Switch color theme">Dark mode</button></header>
+<main>
+<article class="article">
+<!-- POSTS START -->
+<div class="people"><section class="person"><h2>A&#x27;s List</h2><ul><li><strong>Do not touch receipts!</strong> Recipts contain harmful endocrine distrubtors that are instantely absorbed into your bloodstream through your skin. Do not accept receipts from the cash machine or cashier. If you have to take the receipt, then hold it by the edges or corner to minimize contact.</li><li><strong>Use incandecent light bulbs</strong> to light your room instead of LED to improve sleep, circadian rythm, and headaches. Incandecent light bulbs emit a wider spectrum of light+heat which is more natural to humans than the LED light spectrum.</li><li><strong>Do not use dental floss!</strong> Traditional Dental floss is made of plastic and could shed microplastics and PFAS. Use a water flosser instead.</li></ul></section><section class="person"><h2>L&#x27;s List</h2><ul><li>List</li></ul></section></div>
+<!-- POSTS END -->
+</article>
+<aside>
+<figure><img src="jc.jpeg" alt="Marble bust of a classical figure"><img src="knight.jpeg" alt="Black chess knight piece"></figure>
+
+</aside>
+</main>
+<footer>AI disclaimer: AI was not used to write the content; it was used only to make this website.</footer>
+</div>
+<script>
+const root=document.documentElement,button=document.querySelector('#theme');
+const saved=localStorage.getItem('good-ground-theme');if(saved==='dark')root.dataset.theme='dark';
+function update(){const dark=root.dataset.theme==='dark';button.textContent=dark?'Light mode':'Dark mode';button.setAttribute('aria-pressed',String(dark))}
+
+update();button.addEventListener('click',()=>{if(root.dataset.theme==='dark'){delete root.dataset.theme;localStorage.setItem('good-ground-theme','light')}else{root.dataset.theme='dark';localStorage.setItem('good-ground-theme','dark')}update()});
+async function loadPosts(){
+  try{
+    const response=await fetch('posts.md?updated='+Date.now(),{cache:'no-store'});
+    if(!response.ok)return;
+    const groups=[];let current=null;
+    for(const raw of (await response.text()).split(/\r?\n/)){
+      const line=raw.trim();
+      if(line.startsWith('# ')){current={title:line.slice(2).trim(),items:[]};groups.push(current)}
+      else if(line.startsWith('-')&&current){const item=line.slice(1).trim();if(item)current.items.push(item)}
+    }
+    if(!groups.length)return;
+    const host=document.querySelector('.people');host.replaceChildren();
+    for(const group of groups){
+      const section=document.createElement('section');section.className='person';
+      const heading=document.createElement('h2');heading.textContent=group.title;
+      const list=document.createElement('ul');
+      for(const item of group.items){
+        const li=document.createElement('li');
+        const parts=item.split(/(\*\*.*?\*\*)/g);
+        for(const part of parts){if(part.startsWith('**')&&part.endsWith('**')&&part.length>=4){const strong=document.createElement('strong');strong.textContent=part.slice(2,-2);li.append(strong)}else{li.append(document.createTextNode(part))}}
+        list.append(li);
+      }
+      section.append(heading,list);host.append(section);
+    }
+  }catch(error){/* Direct file previews keep the generated HTML fallback. */}
+}
+loadPosts();
+
+</script></body></html>
